@@ -31,7 +31,7 @@ public sealed class GetSantaLocationHandler(
 
         var location = status switch
         {
-            SantaStatus.NorthPole => GetSantaLocationResponse.NorthPoleLocation(stringLocalizer["SantaAtNorthPole"], status.ToString()),
+            SantaStatus.NorthPole => GetSantaLocationResponse.NorthPoleLocation(GetNorthPoleDescription(utcNow.Value), status.ToString()),
             SantaStatus.Delivered => GetSantaLocationResponse.NorthPoleLocation(stringLocalizer["SantaHaFinishedDeliveringPresents"], status.ToString()),
             SantaStatus.InFlight => GetSantaCityAt(utcNow.Value, trackingData.Destinations),
             _ => GetSantaCityAt(utcNow.Value, trackingData.Destinations)
@@ -78,6 +78,17 @@ public sealed class GetSantaLocationHandler(
     {
         var days = DateOnly.FromDateTime(departureAtUtc).DayNumber - DateOnly.FromDateTime(utcNow).DayNumber;
         return Math.Max(days, 0);
+    }
+
+    private string GetNorthPoleDescription(DateTime utcNow)
+    {
+        if (utcNow.Month == 12 && utcNow.Day < 24)
+        {
+            var days = 25 - utcNow.Day;
+            return stringLocalizer["SantaAtNorthPoleDaysUntilChristmas", days];
+        }
+
+        return stringLocalizer["SantaAtNorthPole"];
     }
 
     private GetSantaLocationResponse GetSantaCityAt(

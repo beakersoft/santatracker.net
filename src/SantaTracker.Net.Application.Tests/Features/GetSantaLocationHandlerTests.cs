@@ -28,7 +28,7 @@ public class GetSantaLocationHandlerTests
         ArrangeRoute();
 
         // Act
-        var response = await _sut.GeAsync();
+        var response = await _sut.GeAsync(new DateTime(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc));
 
         // Assert
         response.Status.ShouldBe(SantaStatus.NorthPole.ToString());
@@ -37,6 +37,18 @@ public class GetSantaLocationHandlerTests
         response.ToCity.ShouldBeEmpty();
         response.Country.ShouldBeEmpty();
         _stringLocalizerMock.Verify(localizer => localizer["SantaAtNorthPole"], Times.Once);
+    }
+
+    [Theory]
+    [InlineData(11, 30, "SantaAtNorthPole")]
+    [InlineData(12, 1, "SantaAtNorthPoleDaysUntilChristmas|24")]
+    [InlineData(12, 23, "SantaAtNorthPoleDaysUntilChristmas|2")]
+    [InlineData(12, 24, "SantaAtNorthPole")]
+    public async Task NorthPoleDescriptionIncludesChristmasCountdownBeforeChristmasEve(int month, int day, string expected)
+    {
+        ArrangeRoute(CreateRoute());
+        var response = await _sut.GeAsync(new DateTime(2026, month, day, 0, 0, 0, DateTimeKind.Utc));
+        response.Description.ShouldBe(expected);
     }
 
     [Fact]

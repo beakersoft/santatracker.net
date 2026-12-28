@@ -1,0 +1,31 @@
+services:
+  santa-tracker:
+    image: ghcr.io/beakersoft/santa-tracker-api:latest
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - http://localhost:8080/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - santa-network
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - santa-network
+
+networks:
+  santa-network:

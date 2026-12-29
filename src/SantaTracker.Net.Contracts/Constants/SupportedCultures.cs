@@ -15,7 +15,10 @@ public static class SupportedCultures
     public static readonly ReadOnlyCollection<string> Cultures = new(
     [
         "en-US",
-        "es-ES"
+        "es-ES",
+        "de",
+        "ko",
+        "nl"
     ]);
 
     /// <summary>

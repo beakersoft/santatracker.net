@@ -43,7 +43,7 @@ namespace SantaTracker.Net.Contracts.Responses
         public double Longitude { get; init; }
 
         /// <summary>
-        ///     Scheduled North Pole departure for the current route year, in UTC.
+        ///     Next scheduled North Pole departure, in UTC.
         /// </summary>
         public DateTime DepartureAtUtc { get; init; }
 

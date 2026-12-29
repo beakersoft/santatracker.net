@@ -37,10 +37,12 @@ public sealed class GetSantaLocationHandler(
             _ => GetSantaCityAt(utcNow.Value, trackingData.Destinations)
         };
 
+        var departureAtUtc = GetNextDepartureAtUtc(trackingData.DepartureAtUtc, utcNow.Value);
+
         return location with
         {
-            DepartureAtUtc = trackingData.DepartureAtUtc,
-            DaysUntilDeparture = GetDaysUntilDeparture(trackingData.DepartureAtUtc, utcNow.Value)
+            DepartureAtUtc = departureAtUtc,
+            DaysUntilDeparture = GetDaysUntilDeparture(departureAtUtc, utcNow.Value)
         };
     }
 
@@ -72,6 +74,20 @@ public sealed class GetSantaLocationHandler(
     {
         var delta = targetYear - utc.Year;
         return utc.AddYears(delta);
+    }
+
+    private static DateTime GetNextDepartureAtUtc(DateTime departureAtUtc, DateTime utcNow)
+    {
+        if (departureAtUtc == default)
+        {
+            return departureAtUtc;
+        }
+
+        var targetYear = utcNow is { Month: 12, Day: >= 26 }
+            ? utcNow.Year + 1
+            : utcNow.Year;
+
+        return ShiftToYear(departureAtUtc, targetYear);
     }
 
     private static int GetDaysUntilDeparture(DateTime departureAtUtc, DateTime utcNow)

@@ -210,6 +210,37 @@ public class GetSantaLocationHandlerTests
         response.DaysUntilDeparture.ShouldBe(expectedDaysUntilDeparture);
     }
 
+    [Theory]
+    [InlineData(2026, 12, 25, 23, 59, 59, 2026, 0)]
+    [InlineData(2026, 12, 26, 0, 0, 0, 2027, 363)]
+    [InlineData(2026, 12, 27, 5, 0, 0, 2027, 362)]
+    [InlineData(2026, 12, 31, 23, 59, 59, 2027, 358)]
+    [InlineData(2027, 1, 1, 0, 0, 0, 2027, 357)]
+    [InlineData(2027, 1, 2, 12, 0, 0, 2027, 356)]
+    [InlineData(2027, 12, 26, 0, 0, 0, 2028, 364)]
+    public async Task GeAsyncRollsNextDepartureForwardFromBoxingDayUtcAndContinuesCountdownAcrossNewYear(
+        int year,
+        int month,
+        int day,
+        int hour,
+        int minute,
+        int second,
+        int expectedDepartureYear,
+        int expectedDaysUntilDeparture)
+    {
+        // Arrange
+        ArrangeRoute(CreateRoute());
+        var utcNow = new DateTime(year, month, day, hour, minute, second, DateTimeKind.Utc);
+        var expectedDepartureAt = new DateTime(expectedDepartureYear, 12, 24, 6, 30, 0, DateTimeKind.Utc);
+
+        // Act
+        var response = await _sut.GeAsync(utcNow);
+
+        // Assert
+        response.DepartureAtUtc.ShouldBe(expectedDepartureAt);
+        response.DaysUntilDeparture.ShouldBe(expectedDaysUntilDeparture);
+    }
+
     private void ArrangeRoute(List<SantaDestinationDto>? destinations = null)
     {
         _trackingDataProviderMock
